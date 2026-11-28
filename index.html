@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Terminal</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#000;color:#00ff55;
+ font-family:Consolas,monospace;overflow:hidden;
+}
+canvas{position:fixed;inset:0;opacity:.55}
+.terminal{
+ position:relative;z-index:2;
+ width:95%;max-width:850px;
+ margin:7vh auto;padding:20px;
+ background:#001008dd;
+ border:1px solid #00ff55;
+ box-shadow:0 0 30px #00ff5570;
+}
+h2{text-align:center;text-shadow:0 0 15px #00ff55}
+.status{color:#00ffff}
+#logs{height:48vh;overflow:hidden;font-size:13px;line-height:1.7}
+.line{animation:appear .2s}
+@keyframes appear{
+ from{opacity:0;transform:translateX(-8px)}
+ to{opacity:1;transform:translateX(0)}
+}
+.bar{height:13px;border:1px solid #00ff55;margin:8px 0}
+#progress{height:100%;width:0%;background:#00ff55;box-shadow:0 0 12px #00ff55}
+.big{text-align:center;font-size:22px;color:#00ff55}
+button{
+ background:#00ff55;color:black;border:0;
+ padding:12px 20px;font-weight:bold;cursor:pointer;
+}
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+
+<div class="terminal">
+<h2>◈ CYBER SYSTEM TERMINAL ◈</h2>
+<p class="status">● SYSTEM ONLINE | ENCRYPTION ACTIVE</p>
+<p>USER: UNKNOWN_HACKER</p>
+<p>STATUS: <span id="status">INITIALIZING...</span></p>
+
+<div class="bar"><div id="progress"></div></div>
+<div id="logs"></div>
+<div class="big" id="big"></div>
+<center>
+<button onclick="start()">RUN SIMULATION</button>
+</center>
+</div>
+
+<script>
+// MATRIX BACKGROUND
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+function resize(){
+ canvas.width=innerWidth;
+ canvas.height=innerHeight;
+}
+resize();
+onresize=resize;
+let columns=Math.floor(innerWidth/15);
+let drops=Array(columns).fill(1);
+
+function matrix(){
+ ctx.fillStyle="rgba(0,0,0,0.08)";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle="#00ff55";
+ ctx.font="15px monospace";
+ drops.forEach((y,i)=>{
+ ctx.fillText(Math.floor(Math.random()*10),i*15,y*15);
+ if(y*15>canvas.height && Math.random()>.975)drops[i]=0;
+ drops[i]++;
+ });
+}
+setInterval(matrix,40);
+
+// FAKE TERMINAL
+const logs=document.getElementById("logs");
+const messages=[
+"[BOOT] Initializing cyber interface...",
+"[OK] Virtual terminal connected.",
+"[SCAN] Scanning fictional network...",
+"[DATA] 192.168.0.104 detected (SIMULATED)",
+"[DATA] 10.0.0.21 detected (SIMULATED)",
+"[SYS] Generating random encryption keys...",
+"[SYS] Checking virtual security layers...",
+"[ACCESS] Testing demo authentication...",
+"[DATA] Loading random data packets...",
+"[SYS] Running visual system diagnostics...",
+"[OK] Simulation running successfully.",
+"[INFO] No real devices or networks accessed."
+];
+
+let timer;
+let count=0;
+
+function start(){
+ clearInterval(timer);
+ logs.innerHTML="";
+ count=0;
+ document.getElementById("big").innerHTML="";
+ document.getElementById("progress").style.width="0%";
+ document.getElementById("status").innerText="SIMULATION RUNNING";
+
+ timer=setInterval(()=>{
+ let line=document.createElement("div");
+ line.className="line";
+ line.textContent=messages[count%messages.length];
+ logs.appendChild(line);
+ logs.scrollTop=logs.scrollHeight;
+
+ count++;
+ document.getElementById("progress").style.width=
+ Math.min(count*5,100)+"%";
+
+ if(count===20){
+ clearInterval(timer);
+ document.getElementById("status").innerText="COMPLETE";
+ document.getElementById("big").innerHTML=
+ "ACCESS GRANTED<br>◈ SYSTEM OVERRIDE ◈";
+ }
+ },450);
+}
+start();
+</script>
+</body>
+</html>
